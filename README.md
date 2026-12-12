@@ -1,5 +1,7 @@
 # pinterest-board-curator
 
+[![tests](https://github.com/RaulCR-cs/pinterest-board-curator/actions/workflows/tests.yml/badge.svg)](https://github.com/RaulCR-cs/pinterest-board-curator/actions/workflows/tests.yml)
+
 ![Banner](assets/banner.png)
 
 Side note: I made the banner above in Blender, from this project's own numbers. No AI images.
@@ -37,6 +39,20 @@ python -m curator plan data/insp.json -c 5
 `plan` writes three files next to the input: a CSV with each pin's new position, old position, id and group, the same plan as JSON, and the before and after picture.
 
 Tests: `python -m unittest discover -s tests -t .`
+
+## Project layout
+```
+curator/
+  __main__.py    the command line: boards, fetch, plan
+  api.py         reads my boards and pins from the Pinterest API
+  pins.py        a pin, saved and loaded as JSON
+  topics.py      groups pins by text, using topics.json
+  colours.py     groups pins by dominant colour
+  arrange.py     the ordering and the swap pass
+  preview.py     draws the before and after picture
+tests/           unit tests, run on every push
+assets/          banner and the insp board picture
+```
 
 ## Limits
 
