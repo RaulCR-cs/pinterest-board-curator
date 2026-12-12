@@ -1,0 +1,90 @@
+"""Command line.
+
+  python -m curator boards                      list my boards (needs a token)
+  python -m curator fetch insp                  save a board's pins to data/insp.json (needs a token)
+  python -m curator plan data/insp.json -c 5    group pins, reorder, write the plan and a preview
+"""
+import argparse
+import csv
+from collections import Counter
+from pathlib import Path
+
+from . import pins as pinsio
+from .arrange import arrange, clashes
+from .colours import family
+from .preview import draw
+from .topics import load_rules, tag
+
+
+def cmd_boards(_):
+    from .api import boards
+    for b in boards():
+        print(f"{b['name']:<30} {b['pins'] or '':>5}  id {b['id']}")
+
+
+def cmd_fetch(a):
+    from .api import board_pins
+    found = board_pins(a.board)
+    out = Path(a.out or f"data/{a.board}.json")
+    pinsio.save(found, out)
+    print(f"Saved {len(found)} pins to {out}")
+
+
+def cmd_plan(a):
+    src = Path(a.file)
+    board = pinsio.load(src)
+    by = a.by
+    if by == "auto":
+        with_text = sum(1 for p in board if p.text.strip())
+        by = "topic" if with_text >= len(board) / 2 else "colour"
+    if a.retag or by == "colour":
+        for p in board:
+            p.topic = ""
+    if by == "colour":
+        for p in board:
+            p.topic = family(p.dominant_color)
+    else:
+        tag(board, load_rules(a.topics) if a.topics else None)
+    key = lambda p: p.topic
+    plan = arrange(board, key, a.columns)
+    before, after = clashes(board, key, a.columns), clashes(plan, key, a.columns)
+
+    stem = src.with_suffix("")
+    pinsio.save(plan, f"{stem}.plan.json")
+    with open(f"{stem}.plan.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["position", "was", "pin_id", "group", "title"])
+        was = {p.id: n for n, p in enumerate(board, 1)}
+        for n, p in enumerate(plan, 1):
+            w.writerow([n, was[p.id], p.id, p.topic, p.title or p.alt_text[:60]])
+    draw(board, plan, a.columns, f"{stem}.plan.png", before, after)
+
+    print(f"{len(board)} pins, {a.columns} columns, grouped by {by}")
+    for topic, n in Counter(p.topic for p in board).most_common():
+        print(f"  {topic:<12} {n}")
+    print(f"Neighbours in the same group: {before} now, {after} after")
+    print(f"Wrote {stem}.plan.csv, {stem}.plan.json and {stem}.plan.png")
+
+
+def main():
+    ap = argparse.ArgumentParser(prog="curator")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("boards").set_defaults(fn=cmd_boards)
+    f = sub.add_parser("fetch")
+    f.add_argument("board")
+    f.add_argument("--out")
+    f.set_defaults(fn=cmd_fetch)
+    p = sub.add_parser("plan")
+    p.add_argument("file")
+    p.add_argument("-c", "--columns", type=int, default=5)
+    p.add_argument("--by", choices=["auto", "topic", "colour"], default="auto",
+                   help="group by words (topic) or dominant colour; auto picks colour when most pins have no text")
+    p.add_argument("--topics", help="your own topics.json")
+    p.add_argument("--retag", action="store_true", help="ignore topics already in the file")
+    p.set_defaults(fn=cmd_plan)
+    a = ap.parse_args()
+    a.fn(a)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,15 @@
+{
+  "jewellery": ["ring", "rings", "chain", "chains", "bracelet*", "necklace*", "grillz", "grill", "earring*", "stud", "studs", "watch", "watches", "pendant*", "jewel*", "gold", "silver", "diamond*", "iced"],
+  "tattoo": ["tattoo*", "ink", "fine line"],
+  "suit": ["suit", "suits", "blazer*", "tailor*", "pinstripe*", "tuxedo*"],
+  "jacket": ["jacket*", "coat", "coats", "leather", "bomber*", "puffer*", "varsity"],
+  "trousers": ["trouser*", "pants", "jeans", "denim", "slacks", "cargo*", "chino*", "wide leg", "baggy"],
+  "top": ["shirt*", "tee", "tees", "polo*", "knit*", "sweater*", "jumper*", "hoodie*", "cardigan*", "vest"],
+  "shoes": ["shoe*", "sneaker*", "trainer*", "boot*", "loafer*"],
+  "sea": ["sea", "ocean", "beach", "surf*", "wave*", "coast*", "shore"],
+  "land": ["mountain*", "hill*", "forest*", "landscape*", "sunset*", "valley*", "field*", "lake*"],
+  "night": ["night", "flash", "firework*", "neon", "city", "street*"],
+  "home": ["cabin*", "room", "interior*", "pottery", "ceramic*", "vase*", "chair*", "kitchen*"],
+  "fire": ["fire", "campfire*", "flame*", "candle*"],
+  "people": ["man", "men", "woman", "women", "person", "people", "guy", "selfie*", "mirror"]
+}

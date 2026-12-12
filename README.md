@@ -1,2 +1,45 @@
 # pinterest-board-curator
-Personal tool that sorts my own Pinterest boards so topics don't repeat.
+
+![Banner](assets/banner.png)
+
+Side note: I made the banner above in Blender, from this project's own numbers. No AI images.
+
+A small tool for my own Pinterest boards. It sorts pins into groups, then works out an order where no pin sits next to, or right under, a pin from the same group. I save in bursts, so my boards end up with runs of grey and black fits one after another.
+
+## On my insp board
+
+"insp" has 310 pins. I read 309 of them off the board page (one wouldn't load). Only 16 had a title or alt text worth using, so the tool grouped them by dominant colour instead of by words.
+
+In five columns, 109 pairs of neighbours shared a colour group before the reorder and 0 after.
+
+![Before and after, first 20 rows](assets/insp-plan.png)
+
+Each square is one pin, filled with its dominant colour. A dark bar joins two neighbours in the same group. The picture uses no pin images.
+
+## How it works
+
+1. Every pin gets a group. With text, a pin's title, description and alt text are matched against the word lists in `curator/topics.json` (jewellery, suit, trousers, sea and so on). Without text, its dominant colour goes into a named bucket: black, charcoal, grey, white, brown, tan, red, yellow, green, blue or purple. `--by auto` picks colour when most pins have no text.
+2. Each slot goes to the group furthest behind its fair share that doesn't match the pin to the left or above. A group with 30 of 300 pins gets about one slot in ten, so small groups show up all the way down instead of piling up at the end.
+3. A second pass swaps slots wherever a swap removes a clash. Pins inside a group keep their order, so newer pins stay near the top.
+
+The tool treats the board as rows of N columns. Pinterest's real layout is a masonry grid with uneven heights, so "above" is close but not exact.
+
+## Run it
+
+```
+pip install -r requirements.txt
+cp .env.example .env        # then add your Pinterest token
+python -m curator boards
+python -m curator fetch insp
+python -m curator plan data/insp.json -c 5
+```
+
+`plan` writes three files next to the input: a CSV with each pin's new position, old position, id and group, the same plan as JSON, and the before and after picture.
+
+Tests: `python -m unittest discover -s tests -t .`
+
+## Limits
+
+- I haven't found a Pinterest API call that changes the order of pins on a board, so for now the plan is a list I follow by hand.
+- My Pinterest developer app is still waiting for approval, so `boards` and `fetch` haven't run against the live API yet. The insp numbers above come from the board page.
+- Board data stays in `data/`, which git ignores. See [PRIVACY.md](PRIVACY.md).

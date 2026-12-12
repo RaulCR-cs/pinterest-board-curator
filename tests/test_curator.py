@@ -1,0 +1,77 @@
+import random
+import unittest
+
+from curator.arrange import arrange, clashes, neighbours
+from curator.pins import Pin
+from curator.topics import load_rules, topic_for
+
+
+def ident(x):
+    return x
+
+
+class Neighbours(unittest.TestCase):
+    def test_row_start_has_no_left(self):
+        self.assertEqual(neighbours(5, 5), [0])
+        self.assertEqual(neighbours(6, 5), [5, 1])
+        self.assertEqual(neighbours(0, 5), [])
+
+
+class Arrange(unittest.TestCase):
+    def test_keeps_every_item(self):
+        items = list("aaabbbcccdd")
+        self.assertEqual(sorted(arrange(items, ident, 4)), sorted(items))
+
+    def test_no_clashes_when_possible(self):
+        rng = random.Random(1)
+        for _ in range(200):
+            topics = "abcdefgh"[: rng.randint(3, 8)]
+            items = [rng.choice(topics) for _ in range(rng.randint(10, 60))]
+            biggest = max(items.count(t) for t in set(items))
+            if biggest > len(items) // 3:
+                continue
+            for cols in (3, 4, 5, 6):
+                self.assertEqual(clashes(arrange(items, ident, cols), ident, cols), 0, (items, cols))
+
+    def test_order_inside_a_topic_is_kept(self):
+        items = [("a", 1), ("b", 1), ("a", 2), ("a", 3), ("b", 2), ("c", 1)]
+        out = arrange(items, lambda x: x[0], 3)
+        self.assertEqual([n for t, n in out if t == "a"], [1, 2, 3])
+
+    def test_too_many_of_one_topic_still_finishes(self):
+        items = list("aaaaaaaab")
+        out = arrange(items, ident, 3)
+        self.assertEqual(len(out), 9)
+        self.assertLess(clashes(out, ident, 3), clashes(items, ident, 3))
+
+
+class Topics(unittest.TestCase):
+    rules = load_rules()
+
+    def test_alt_text(self):
+        self.assertEqual(topic_for("a man wearing black wide leg trousers", self.rules), "trousers")
+        self.assertEqual(topic_for("Close up of gold rings stacked on a hand", self.rules), "jewellery")
+        self.assertEqual(topic_for("waves breaking on a rocky coastline at sunset", self.rules), "sea")
+
+    def test_unknown(self):
+        self.assertEqual(topic_for("", self.rules), "other")
+
+    def test_pin_text(self):
+        p = Pin(id="1", title="Fit", alt_text="Leather jacket")
+        self.assertEqual(topic_for(p.text, self.rules), "jacket")
+
+
+class Colours(unittest.TestCase):
+    def test_families(self):
+        from curator.colours import family, rgb_to_hex
+        self.assertEqual(family("#0f0f12"), "black")
+        self.assertEqual(family("#6f5e4f"), "brown")
+        self.assertEqual(family("#d3c1ac"), "tan")
+        self.assertEqual(family("#99adb6"), "blue")
+        self.assertEqual(family("#e0e2de"), "white")
+        self.assertEqual(family(""), "unknown")
+        self.assertEqual(rgb_to_hex("rgb(111, 94, 79)"), "#6f5e4f")
+
+
+if __name__ == "__main__":
+    unittest.main()
