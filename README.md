@@ -10,21 +10,21 @@ A small tool for my own Pinterest boards. It sorts pins into groups, then works 
 
 ## On my insp board
 
-"insp" has 310 pins. I read 309 of them off the board page (one wouldn't load). Only 16 had a title or alt text worth using, so the tool grouped them by dominant colour instead of by words.
+"insp" has 310 pins. I read 309 of them off the board page (one wouldn't load). Only 16 had a title or alt text worth using, so the tool grouped them by colour instead of by words.
 
 In five columns, 109 pairs of neighbours shared a colour group before the reorder and 0 after.
 
 ![Before and after, first 20 rows](assets/insp-plan.png)
 
-Each square is one pin, filled with its dominant colour. A dark bar joins two neighbours in the same group. The picture uses no pin images.
+Each square is one pin, filled with its main colour. A dark bar joins two neighbours in the same group. The picture uses no pin images.
 
 ## How it works
 
-1. Every pin gets a group. With text, a pin's title, description and alt text are matched against the word lists in `curator/topics.json` (jewellery, suit, trousers, sea and so on). Without text, its dominant colour goes into a named bucket: black, charcoal, grey, white, brown, tan, red, yellow, green, blue or purple. `--by auto` picks colour when most pins have no text.
-2. Each slot goes to the group furthest behind its fair share that doesn't match the pin to the left or above. A group with 30 of 300 pins gets about one slot in ten, so small groups show up all the way down instead of piling up at the end.
-3. A second pass swaps slots wherever a swap removes a clash. Pins inside a group keep their order, so newer pins stay near the top.
+1. Every pin gets a group. If it has text, its title, description and alt text are checked against the word lists in `curator/topics.json` (jewellery, suit, trousers, sea and so on). If not, its main colour goes into a named bucket: black, charcoal, grey, white, brown, tan, red, yellow, green, blue or purple. `--by auto` uses colour when most pins have no text.
+2. Each spot goes to the group that's furthest behind its share, as long as it doesn't match the pin to the left or above. A group with 30 of 300 pins gets about one spot in ten, so small groups show up all the way down instead of piling up at the end.
+3. A second pass swaps spots wherever a swap removes a clash. Pins inside a group keep their order, so newer pins stay near the top.
 
-The tool treats the board as rows of N columns. Pinterest's real layout is a masonry grid with uneven heights, so "above" is close but not exact.
+The tool treats the board as rows of N columns. Pinterest's real grid has pins of different heights, so "above" is close but not exact.
 
 ## Run it
 
@@ -36,15 +36,15 @@ python -m curator fetch insp
 python -m curator plan data/insp.json -c 5
 ```
 
-No token (my API access still isn't approved)? Every public board has an RSS feed, and `fetch` can read that instead:
+My API access still isn't approved, so `fetch` can also read a board's public RSS feed, no token needed:
 
 ```
 python -m curator fetch insp --rss chatupaa
 ```
 
-The feed only has the newest 25 or so pins and no colours, so the tool takes each pin's colour from its thumbnail. For the whole board, the API is still the way.
+The feed only has the newest 25 or so pins and no colours, so the tool takes each pin's colour from its thumbnail. Reading the whole board still needs the API.
 
-`plan` writes three files next to the input: a CSV with each pin's new position, old position, id and group, the same plan as JSON, and the before and after picture.
+`plan` writes three files next to the input: a CSV with each pin's new spot, old spot, id and group, the same plan as JSON, and the before and after picture.
 
 Tests: `python -m unittest discover -s tests -t .`
 
@@ -53,9 +53,10 @@ Tests: `python -m unittest discover -s tests -t .`
 curator/
   __main__.py    the command line: boards, fetch, plan
   api.py         reads my boards and pins from the Pinterest API
+  rss.py         reads a public board's RSS feed, no token
   pins.py        a pin, saved and loaded as JSON
   topics.py      groups pins by text, using topics.json
-  colours.py     groups pins by dominant colour
+  colours.py     groups pins by colour
   arrange.py     the ordering and the swap pass
   preview.py     draws the before and after picture
 tests/           unit tests, run on every push
@@ -65,5 +66,5 @@ assets/          banner and the insp board picture
 ## Limits
 
 - I haven't found a Pinterest API call that changes the order of pins on a board, so for now the plan is a list I follow by hand.
-- My Pinterest developer app is still waiting for approval, so `boards` and `fetch` haven't run against the live API yet. The insp numbers above come from the board page.
+- My Pinterest developer app is still waiting for approval, so `boards` and plain `fetch` haven't run against the live API yet. The insp numbers above come from the board page.
 - Board data stays in `data/`, which git ignores. See [PRIVACY.md](PRIVACY.md).
