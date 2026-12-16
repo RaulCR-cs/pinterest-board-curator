@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy policy, Board Curator</title><style>body{margin:0;background:#efdfe3;color:#2b0c16;font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:680px;margin:0 auto;padding:48px 22px 64px}h1{font:600 2.2rem/1.15 Georgia,serif;margin:0 0 .4em}
+h2{font:600 1.25rem/1.3 Georgia,serif;margin:1.8em 0 .4em}a{color:#a3324f}code{background:#f6ecee;padding:1px 5px;border-radius:4px;font-size:.9em}
+nav{font-size:.95rem;margin-bottom:32px}nav a{margin-right:18px}ul{padding-left:1.2em}</style></head>
+<body><main><nav><a href="./">Board Curator</a><a href="privacy.html">Privacy policy</a><a href="https://github.com/RaulCR-cs/pinterest-board-curator">Code</a></nav>
+<h1>Privacy policy</h1>
+<p>Board Curator (pinterest-board-curator) by Raahul Chatupa. Last updated 16 December 2026.</p>
+<p>Board Curator is a small open source tool I built as a student project for my coding portfolio. I use it on my own Pinterest account, where I keep mood boards for my design work and outfit ideas. It reads a board and suggests a new pin order so similar pins don&#x27;t sit next to each other. All the code is public: <a href="https://github.com/RaulCR-cs/pinterest-board-curator">https://github.com/RaulCR-cs/pinterest-board-curator</a></p>
+<h2>Who uses it</h2>
+<p>Only me, on my own Pinterest account. There&#x27;s no sign up, no public website login and no other users.</p>
+<h2>What it reads</h2>
+<p>After I approve it through Pinterest&#x27;s own sign in (OAuth), it reads:</p>
+<ul>
+<li>my list of boards (<code>boards:read</code>)</li>
+<li>the pins on one of my boards: title, description, alt text, link and image link (<code>pins:read</code>)</li>
+</ul>
+<p>It asks for read access only. It can&#x27;t create, edit, move or delete anything on Pinterest. I rearrange my boards by hand, using the plan it prints.</p>
+<p>It never reads other Pinners&#x27; data.</p>
+<h2>What it does with it</h2>
+<p>It groups the pins by topic or colour and saves a plan to my own laptop: a CSV, a JSON file and a small preview made of coloured squares. The preview has no pin images in it.</p>
+<h2>What it doesn&#x27;t do</h2>
+<ul>
+<li>sell, share or rent any data</li>
+<li>show ads or track anyone</li>
+<li>train AI on anything</li>
+<li>upload anything to a server (there isn&#x27;t one)</li>
+</ul>
+<h2>Storage and deletion</h2>
+<p>Everything stays on my laptop in the project&#x27;s <code>data</code> folder. My access token sits in a local <code>.env</code> file that is never committed to GitHub or shared. I can delete the saved files at any time. Removing the app under Pinterest settings, Security and logins, Apps, stops all access straight away.</p>
+<h2>Changes</h2>
+<p>If the tool ever reads anything new, I&#x27;ll update this page first and change the date at the top.</p>
+<h2>Contact</h2>
+<p>Raahul Chatupa. Open an issue at <a href="https://github.com/RaulCR-cs/pinterest-board-curator/issues">https://github.com/RaulCR-cs/pinterest-board-curator/issues</a></p>
+</main></body></html>
