@@ -1,6 +1,6 @@
 # Privacy policy
 
-**pinterest-board-curator** by RaulCR-cs · last updated 11 December 2026
+**pinterest-board-curator** by RaulCR-cs · last updated 16 December 2026
 
 pinterest-board-curator is a personal tool made by Raahul Chatupa (RaulCR-cs). It connects to one Pinterest account, mine, and helps me sort and reorganise my own boards.
 
@@ -12,7 +12,7 @@ Only me. Nobody else can sign in to it, and it is not offered to the public.
 
 ## What data it reads
 
-- My own boards and Pins, through the Pinterest API.
+- My own boards and Pins, through the Pinterest API or the public RSS feed of my own boards.
 - Nothing from any other Pinterest user.
 
 ## What it does with that data

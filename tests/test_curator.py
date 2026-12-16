@@ -3,6 +3,7 @@ import unittest
 
 from curator.arrange import arrange, clashes, neighbours
 from curator.pins import Pin
+from curator import rss
 from curator.topics import load_rules, topic_for
 
 
@@ -71,6 +72,22 @@ class Colours(unittest.TestCase):
         self.assertEqual(family("#e0e2de"), "white")
         self.assertEqual(family(""), "unknown")
         self.assertEqual(rgb_to_hex("rgb(111, 94, 79)"), "#6f5e4f")
+
+
+class Rss(unittest.TestCase):
+    def test_reads_pin_ids_and_thumbnails(self):
+        xml = ('<rss><channel><item><title> </title><link>https://au.pinterest.com/pin/abc123/</link>'
+               '<description>&lt;a href="x"&gt;&lt;img src="https://i.pinimg.com/236x/a.jpg"&gt;&lt;/a&gt;</description>'
+               '</item></channel></rss>')
+        self.assertEqual(rss.parse(xml), [{"id": "abc123", "title": "", "image": "https://i.pinimg.com/236x/a.jpg"}])
+
+    def test_dominant_colour_is_the_biggest_area(self):
+        import io
+        from PIL import Image
+        img = Image.new("RGB", (10, 10), (20, 20, 20))
+        img.paste((200, 30, 30), (0, 0, 3, 3))
+        buf = io.BytesIO(); img.save(buf, "PNG")
+        self.assertEqual(rss.dominant(buf.getvalue()), "#141414")
 
 
 if __name__ == "__main__":

@@ -36,6 +36,14 @@ python -m curator fetch insp
 python -m curator plan data/insp.json -c 5
 ```
 
+No token (my API access still isn't approved)? Every public board has an RSS feed, and `fetch` can read that instead:
+
+```
+python -m curator fetch insp --rss chatupaa
+```
+
+The feed only has the newest 25 or so pins and no colours, so the tool takes each pin's colour from its thumbnail. For the whole board, the API is still the way.
+
 `plan` writes three files next to the input: a CSV with each pin's new position, old position, id and group, the same plan as JSON, and the before and after picture.
 
 Tests: `python -m unittest discover -s tests -t .`
