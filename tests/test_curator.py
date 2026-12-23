@@ -90,5 +90,19 @@ class Rss(unittest.TestCase):
         self.assertEqual(rss.dominant(buf.getvalue()), "#141414")
 
 
+class Preview(unittest.TestCase):
+    def test_picture_uses_the_burgundy_background(self):
+        import tempfile
+        from pathlib import Path
+        from PIL import Image
+        from curator.preview import draw
+        pins = [Pin(id=str(i), dominant_color="#444444", topic="ab"[i % 2]) for i in range(4)]
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "plan.png"
+            draw(pins, pins, 2, out, 0, 0)
+            with Image.open(out) as img:
+                self.assertEqual(img.convert("RGB").getpixel((0, 0)), (239, 223, 227))
+
+
 if __name__ == "__main__":
     unittest.main()
