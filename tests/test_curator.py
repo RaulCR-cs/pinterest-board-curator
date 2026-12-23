@@ -2,6 +2,7 @@ import random
 import unittest
 
 from curator.arrange import arrange, clashes, neighbours
+from curator.colours import family
 from curator.pins import Pin
 from curator import rss
 from curator.topics import load_rules, topic_for
@@ -9,6 +10,11 @@ from curator.topics import load_rules, topic_for
 
 def ident(x):
     return x
+
+
+class Colors(unittest.TestCase):
+    def test_group_name_uses_american_spelling(self):
+        self.assertEqual(family("#808080"), "gray")
 
 
 class Neighbours(unittest.TestCase):

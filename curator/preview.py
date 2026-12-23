@@ -52,7 +52,7 @@ def draw(before, after, columns, path, before_clashes, after_clashes):
     img = Image.new("RGB", (PAD * 3 + gw * 2, PAD * 2 + 70 + gh), BG)
     d = ImageDraw.Draw(img)
     head, small = _font(30), _font(16)
-    d.text((PAD, PAD), f"Now: {before_clashes} neighbours in the same group", fill=INK, font=head)
+    d.text((PAD, PAD), f"Now: {before_clashes} neighbors in the same group", fill=INK, font=head)
     d.text((PAD * 2 + gw, PAD), f"Plan: {after_clashes}", fill=INK, font=head)
     _grid(d, before, columns, PAD, PAD + 70, small)
     _grid(d, after, columns, PAD * 2 + gw, PAD + 70, small)

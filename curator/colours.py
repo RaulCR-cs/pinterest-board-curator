@@ -17,7 +17,7 @@ def family(hexcode: str) -> str:
     if l < 0.16:
         return "black"
     if s < 0.14 or (s < 0.25 and l < 0.3):
-        return "charcoal" if l < 0.38 else "grey" if l < 0.72 else "white"
+        return "charcoal" if l < 0.38 else "gray" if l < 0.72 else "white"
     if hue < 15 or hue >= 345:
         return "red"
     if hue < 48:
