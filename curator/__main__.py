@@ -67,7 +67,7 @@ def cmd_plan(a):
     print(f"{len(board)} pins, {a.columns} columns, grouped by {by}")
     for topic, n in Counter(p.topic for p in board).most_common():
         print(f"  {topic:<12} {n}")
-    print(f"Neighbours in the same group: {before} now, {after} after")
+    print(f"Neighbors in the same group: {before} now, {after} after")
     print(f"Wrote {stem}.plan.csv, {stem}.plan.json and {stem}.plan.png")
 
 

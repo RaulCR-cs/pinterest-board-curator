@@ -6,21 +6,21 @@
 
 Side note: I made the banner above in Blender, from this project's own numbers. No AI images.
 
-A small tool for my own Pinterest boards. It sorts pins into groups, then works out an order where no pin sits next to, or right under, a pin from the same group. I save in bursts, so my boards end up with runs of grey and black fits one after another.
+A small tool for my own Pinterest boards. It sorts pins into groups, then works out an order where no pin sits next to, or right under, a pin from the same group. I save in bursts, so my boards end up with runs of gray and black fits one after another.
 
 ## On my insp board
 
-"insp" has 310 pins. I read 309 of them off the board page (one wouldn't load). Only 16 had a title or alt text worth using, so the tool grouped them by colour instead of by words.
+"insp" has 310 pins. I read 309 of them off the board page (one wouldn't load). Only 16 had a title or alt text worth using, so the tool grouped them by color instead of by words.
 
-In five columns, 109 pairs of neighbours shared a colour group before the reorder and 0 after.
+In five columns, 109 pairs of neighbors shared a color group before the reorder and 0 after.
 
 ![Before and after, first 20 rows](assets/insp-plan.png)
 
-Each square is one pin, filled with its main colour. A dark bar joins two neighbours in the same group. The picture uses no pin images.
+Each square is one pin, filled with its main color. A dark bar joins two neighbors in the same group. The picture uses no pin images.
 
 ## How it works
 
-1. Every pin gets a group. If it has text, its title, description and alt text are checked against the word lists in `curator/topics.json` (jewellery, suit, trousers, sea and so on). If not, its main colour goes into a named bucket: black, charcoal, grey, white, brown, tan, red, yellow, green, blue or purple. `--by auto` uses colour when most pins have no text.
+1. Every pin gets a group. If it has text, its title, description and alt text are checked against the word lists in `curator/topics.json` (jewellery, suit, trousers, sea and so on). If not, its main color goes into a named bucket: black, charcoal, gray, white, brown, tan, red, yellow, green, blue or purple. `--by auto` uses color when most pins have no text.
 2. Each spot goes to the group that's furthest behind its share, as long as it doesn't match the pin to the left or above. A group with 30 of 300 pins gets about one spot in ten, so small groups show up all the way down instead of piling up at the end.
 3. A second pass swaps spots wherever a swap removes a clash. Pins inside a group keep their order, so newer pins stay near the top.
 
@@ -42,7 +42,7 @@ My API access still isn't approved, so `fetch` can also read a board's public RS
 python -m curator fetch insp --rss chatupaa
 ```
 
-The feed only has the newest 25 or so pins and no colours, so the tool takes each pin's colour from its thumbnail. Reading the whole board still needs the API.
+The feed only has the newest 25 or so pins and no colors, so the tool takes each pin's color from its thumbnail. Reading the whole board still needs the API.
 
 `plan` writes three files next to the input: a CSV with each pin's new spot, old spot, id and group, the same plan as JSON, and the before and after picture.
 
@@ -56,7 +56,7 @@ curator/
   rss.py         reads a public board's RSS feed, no token
   pins.py        a pin, saved and loaded as JSON
   topics.py      groups pins by text, using topics.json
-  colours.py     groups pins by colour
+  colours.py     groups pins by color
   arrange.py     the ordering and the swap pass
   preview.py     draws the before and after picture
 tests/           unit tests, run on every push

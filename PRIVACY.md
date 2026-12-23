@@ -21,7 +21,7 @@ It never reads other Pinners' data.
 
 ## What it does with it
 
-It groups the pins by topic or colour and saves a plan to my own laptop: a CSV, a JSON file and a small preview made of coloured squares. The preview has no pin images in it.
+It groups the pins by topic or color and saves a plan to my own laptop: a CSV, a JSON file and a small preview made of coloured squares. The preview has no pin images in it.
 
 ## What it doesn't do
 

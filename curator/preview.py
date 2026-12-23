@@ -1,6 +1,6 @@
 """Draw a board before and after as a grid of tiles, so I can check the plan before moving pins.
 
-Each tile is filled with the pin's dominant colour and labelled with its group. A thick dark bar
+Each tile is filled with the pin's dominant color and labeled with its group. A thick dark bar
 marks every pair of neighbours in the same group. No pin images are used.
 """
 from PIL import Image, ImageDraw, ImageFont
