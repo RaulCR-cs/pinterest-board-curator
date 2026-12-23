@@ -90,6 +90,21 @@ class Rss(unittest.TestCase):
         self.assertEqual(rss.dominant(buf.getvalue()), "#141414")
 
 
+class Fetch(unittest.TestCase):
+    def saved_to(self, rss_user):
+        from argparse import Namespace
+        from unittest import mock
+        from curator import __main__ as cli
+        target = "curator.rss.board_pins" if rss_user else "curator.api.board_pins"
+        with mock.patch(target, return_value=[]), mock.patch.object(cli.pinsio, "save") as save, mock.patch("builtins.print"):
+            cli.cmd_fetch(Namespace(board="insp", rss=rss_user, out=None))
+        return save.call_args.args[1].as_posix()
+
+    def test_the_short_feed_does_not_overwrite_a_full_pull(self):
+        self.assertEqual(self.saved_to(None), "data/insp.json")
+        self.assertEqual(self.saved_to("someone"), "data/insp.rss.json")
+
+
 class Preview(unittest.TestCase):
     def test_picture_uses_the_burgundy_background(self):
         import tempfile

@@ -2,7 +2,7 @@
 
   python -m curator boards                      list my boards (needs a token)
   python -m curator fetch insp                  save a board's pins to data/insp.json (needs a token)
-  python -m curator fetch insp --rss chatupaa   the newest ~25 pins from the public feed, no token
+  python -m curator fetch insp --rss chatupaa   the newest ~25 pins from the public feed, saved to data/insp.rss.json, no token
   python -m curator plan data/insp.json -c 5    group pins, reorder, write the plan and a preview
 """
 import argparse
@@ -30,7 +30,7 @@ def cmd_fetch(a):
     else:
         from .api import board_pins
         found = board_pins(a.board)
-    out = Path(a.out or f"data/{a.board}.json")
+    out = Path(a.out or f"data/{a.board}{'.rss' if a.rss else ''}.json")
     pinsio.save(found, out)
     print(f"Saved {len(found)} pins to {out}")
 
