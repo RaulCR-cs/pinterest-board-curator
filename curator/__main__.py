@@ -35,6 +35,20 @@ def cmd_fetch(a):
     print(f"Saved {len(found)} pins to {out}")
 
 
+def keep_old_plan(stem, ids):
+    """Rename a saved plan that holds pins this run doesn't have, so it isn't overwritten."""
+    old = Path(f"{stem}.plan.json")
+    if not old.exists() or {p.id for p in pinsio.load(old)} <= ids:
+        return
+    n = 1
+    while Path(f"{stem}.old{n}.plan.json").exists():
+        n += 1
+    for ext in ("json", "csv", "png"):
+        f = Path(f"{stem}.plan.{ext}")
+        if f.exists():
+            f.rename(f"{stem}.old{n}.plan.{ext}")
+    print(f"The last plan had other pins, kept it as {stem}.old{n}.plan.*")
+
 def cmd_plan(a):
     src = Path(a.file)
     board = pinsio.load(src)
@@ -54,7 +68,11 @@ def cmd_plan(a):
     plan = arrange(board, key, a.columns)
     before, after = clashes(board, key, a.columns), clashes(plan, key, a.columns)
 
+    ids = Counter(p.id for p in board)
+    if Counter(p.id for p in plan) != ids:
+        raise SystemExit("The plan lost or repeated a pin, nothing written.")
     stem = src.with_suffix("")
+    keep_old_plan(stem, set(ids))
     pinsio.save(plan, f"{stem}.plan.json")
     with open(f"{stem}.plan.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)

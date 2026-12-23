@@ -45,7 +45,7 @@ python -m curator plan data/insp.rss.json -c 5
 
 The feed only has the newest 25 or so pins and no colors, so the tool takes each pin's color from its thumbnail. Reading the whole board still needs the API.
 
-`plan` writes three files next to the input: a CSV with each pin's new spot, old spot, id and group, the same plan as JSON, and the before and after picture.
+`plan` writes three files next to the input: a CSV with each pin's new spot, old spot, id and group, the same plan as JSON, and the before and after picture. If the last plan there had pins this run doesn't, it's renamed to `.old1.plan.*` first so nothing gets lost.
 
 Tests: `python -m unittest discover -s tests -t .`
 
