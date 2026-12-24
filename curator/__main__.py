@@ -36,17 +36,19 @@ def cmd_fetch(a):
 
 
 def keep_old_plan(stem, ids):
-    """Rename a saved plan that holds pins this run doesn't have, so it isn't overwritten."""
-    old = Path(f"{stem}.plan.json")
-    if not old.exists() or {p.id for p in pinsio.load(old)} <= ids:
+    """Rename a saved plan that holds pins this run doesn't have, so it isn't overwritten.
+
+    Without the json there's no telling which pins the other files hold, so keep them too.
+    """
+    exts = ("json", "csv", "png")
+    old = [e for e in exts if Path(f"{stem}.plan.{e}").exists()]
+    if not old or ("json" in old and {p.id for p in pinsio.load(f"{stem}.plan.json")} <= ids):
         return
     n = 1
-    while Path(f"{stem}.old{n}.plan.json").exists():
+    while any(Path(f"{stem}.old{n}.plan.{e}").exists() for e in exts):
         n += 1
-    for ext in ("json", "csv", "png"):
-        f = Path(f"{stem}.plan.{ext}")
-        if f.exists():
-            f.rename(f"{stem}.old{n}.plan.{ext}")
+    for e in old:
+        Path(f"{stem}.plan.{e}").rename(f"{stem}.old{n}.plan.{e}")
     print(f"The last plan had other pins, kept it as {stem}.old{n}.plan.*")
 
 def cmd_plan(a):

@@ -12,7 +12,7 @@ A small tool for my own Pinterest boards. It sorts pins into groups, then works 
 
 "insp" has 310 pins. I read 309 of them off the board page (one wouldn't load). Only 16 had a title or alt text worth using, so the tool grouped them by color instead of by words.
 
-In five columns, 109 pairs of neighbors shared a color group before the reorder and 0 after.
+In five columns, 109 pairs of neighbors shared a color group before the reorder and 0 after. That's from a saved run: I kept the finished plan but not the original pin list.
 
 ![Before and after, first 20 rows](assets/insp-plan.png)
 

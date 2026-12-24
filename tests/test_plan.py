@@ -35,6 +35,26 @@ class Plan(unittest.TestCase):
             self.assertEqual(len(list(Path(d).glob("*.plan.csv"))), 3)
             self.assertEqual(len(list(Path(d).glob("*.plan.png"))), 3)
 
+    def test_csv_and_picture_left_without_the_json_are_kept(self):
+        with tempfile.TemporaryDirectory() as d:
+            src = Path(d) / "insp.json"
+            (Path(d) / "insp.plan.csv").write_text("old csv")
+            (Path(d) / "insp.plan.png").write_text("old png")
+            self.run_plan(src, range(1, 7))
+            self.assertEqual((Path(d) / "insp.old1.plan.csv").read_text(), "old csv")
+            self.assertEqual((Path(d) / "insp.old1.plan.png").read_text(), "old png")
+
+    def test_a_taken_backup_name_is_skipped_before_anything_moves(self):
+        with tempfile.TemporaryDirectory() as d:
+            src = Path(d) / "insp.json"
+            self.run_plan(src, range(1, 7))
+            (Path(d) / "insp.old1.plan.csv").write_text("earlier")
+            self.run_plan(src, range(20, 26))
+            self.assertEqual((Path(d) / "insp.old1.plan.csv").read_text(), "earlier")
+            kept = sorted(int(p.id) for p in pinsio.load(Path(d) / "insp.old2.plan.json"))
+            self.assertEqual(kept, list(range(1, 7)))
+            self.assertTrue((Path(d) / "insp.old2.plan.csv").exists())
+
     def test_same_or_more_pins_just_updates(self):
         with tempfile.TemporaryDirectory() as d:
             src = Path(d) / "insp.json"
