@@ -17,7 +17,7 @@ def board(*ids):
 class Plan(unittest.TestCase):
     def run_plan(self, src, ids):
         pinsio.save(board(*ids), src)
-        args = Namespace(file=str(src), by="colour", retag=False, topics=None, columns=3)
+        args = Namespace(file=str(src), by="color", retag=False, topics=None, columns=3)
         with contextlib.redirect_stdout(io.StringIO()):
             cmd_plan(args)
 

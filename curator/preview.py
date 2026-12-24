@@ -1,11 +1,11 @@
 """Draw a board before and after as a grid of tiles, so I can check the plan before moving pins.
 
 Each tile is filled with the pin's dominant color and labeled with its group. A thick dark bar
-marks every pair of neighbours in the same group. No pin images are used.
+marks every pair of neighbors in the same group. No pin images are used.
 """
 from PIL import Image, ImageDraw, ImageFont
 
-from .arrange import neighbours
+from .arrange import neighbors
 
 BG = (239, 223, 227)
 INK = (36, 10, 19)
@@ -36,7 +36,7 @@ def _grid(d, pins, columns, x0, y0, small):
         d.rectangle((x, y, x + TILE, y + TILE), fill=fill)
         light = sum(fill) / 3 > 140
         d.text((x + 8, y + TILE - 24), p.topic, fill=INK if light else BG, font=small)
-        for j in neighbours(i, columns):
+        for j in neighbors(i, columns):
             if pins[j].topic != p.topic:
                 continue
             if j == i - 1:

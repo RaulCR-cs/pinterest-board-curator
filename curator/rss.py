@@ -1,6 +1,6 @@
 """Read a public board without the API, from the RSS feed Pinterest keeps for every board.
 
-The feed only has the newest 25 or so pins and no colours, so each colour comes from the pin's thumbnail.
+The feed only has the newest 25 or so pins and no colors, so each color comes from the pin's thumbnail.
 """
 import io
 import re

@@ -57,11 +57,11 @@ def cmd_plan(a):
     by = a.by
     if by == "auto":
         with_text = sum(1 for p in board if p.text.strip())
-        by = "topic" if with_text >= len(board) / 2 else "colour"
-    if a.retag or by == "colour":
+        by = "topic" if with_text >= len(board) / 2 else "color"
+    if a.retag or by == "color":
         for p in board:
             p.topic = ""
-    if by == "colour":
+    if by == "color":
         for p in board:
             p.topic = family(p.dominant_color)
     else:
@@ -103,8 +103,9 @@ def main():
     p = sub.add_parser("plan")
     p.add_argument("file")
     p.add_argument("-c", "--columns", type=int, default=5)
-    p.add_argument("--by", choices=["auto", "topic", "colour"], default="auto",
-                   help="group by words (topic) or dominant colour; auto picks colour when most pins have no text")
+    p.add_argument("--by", choices=["auto", "topic", "color"], default="auto",
+                   type=lambda s: "color" if s == "colour" else s,
+                   help="group by words (topic) or dominant color; auto picks color when most pins have no text")
     p.add_argument("--topics", help="your own topics.json")
     p.add_argument("--retag", action="store_true", help="ignore topics already in the file")
     p.set_defaults(fn=cmd_plan)

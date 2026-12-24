@@ -1,8 +1,8 @@
-"""Name a pin's dominant colour, so pins with no text can still be spread out.
+"""Name a pin's dominant color, so pins with no text can still be spread out.
 
 Most pins I save have no title, and Pinterest's alt text for them is often empty, so the words
-alone leave most of a board in "other". Every pin does come with a dominant colour, though.
-The buckets have fixed names, so the same colour always lands in the same group.
+alone leave most of a board in "other". Every pin does come with a dominant color, though.
+The buckets have fixed names, so the same color always lands in the same group.
 """
 import colorsys
 

@@ -1,12 +1,12 @@
-"""Put pins in an order where no two neighbours are in the same group.
+"""Put pins in an order where no two neighbors are in the same group.
 
-A group is a topic or a colour bucket. The board is a grid read left to right, top to bottom,
-and pin i's neighbours are the one to its left (unless it starts a row) and the one above it.
+A group is a topic or a color bucket. The board is a grid read left to right, top to bottom,
+and pin i's neighbors are the one to its left (unless it starts a row) and the one above it.
 Pinterest's real layout is a masonry grid with uneven heights, so "above" is close but not exact.
 
 The first pass fills one slot at a time with the group furthest behind its fair share (a group
 with 30 of 300 pins should get about one slot in ten) that doesn't match the left or upper
-neighbour. Small groups end up spread down the whole board instead of left for the end. A second
+neighbor. Small groups end up spread down the whole board instead of left for the end. A second
 pass swaps slots wherever that removes a clash. Then each group's pins go back into its slots in
 their original order, so newer pins stay near the top. If one group is more than about half the
 board, some clashes can't be avoided, and the count says so.
@@ -14,7 +14,7 @@ board, some clashes can't be avoided, and the count says so.
 from collections import OrderedDict
 
 
-def neighbours(i: int, columns: int) -> list[int]:
+def neighbors(i: int, columns: int) -> list[int]:
     out = []
     if i % columns:
         out.append(i - 1)
@@ -24,17 +24,17 @@ def neighbours(i: int, columns: int) -> list[int]:
 
 
 def clashes(order, key, columns: int) -> int:
-    return sum(1 for i in range(len(order)) for j in neighbours(i, columns)
+    return sum(1 for i in range(len(order)) for j in neighbors(i, columns)
                if key(order[i]) == key(order[j]))
 
 
 def _local(seq, i, columns):
-    """Clashes that involve slot i (with its left/upper and right/lower neighbours)."""
+    """Clashes that involve slot i (with its left/upper and right/lower neighbors)."""
     n, out = len(seq), 0
-    for j in neighbours(i, columns):
+    for j in neighbors(i, columns):
         out += seq[i] == seq[j]
     for j in (i + 1, i + columns):
-        if j < n and i in neighbours(j, columns):
+        if j < n and i in neighbors(j, columns):
             out += seq[i] == seq[j]
     return out
 
@@ -69,7 +69,7 @@ def arrange(items, key, columns: int = 5):
 
     seq = []
     for i in range(n):
-        banned = {seq[j] for j in neighbours(i, columns)}
+        banned = {seq[j] for j in neighbors(i, columns)}
         left = [k for k in piles if used[k] < total[k]]
         ok = [k for k in left if k not in banned] or left
         # how far behind its fair share each group is at this slot

@@ -1,7 +1,7 @@
 import random
 import unittest
 
-from curator.arrange import arrange, clashes, neighbours
+from curator.arrange import arrange, clashes, neighbors
 from curator.colours import family
 from curator.pins import Pin
 from curator import rss
@@ -17,11 +17,11 @@ class Colors(unittest.TestCase):
         self.assertEqual(family("#808080"), "gray")
 
 
-class Neighbours(unittest.TestCase):
+class Neighbors(unittest.TestCase):
     def test_row_start_has_no_left(self):
-        self.assertEqual(neighbours(5, 5), [0])
-        self.assertEqual(neighbours(6, 5), [5, 1])
-        self.assertEqual(neighbours(0, 5), [])
+        self.assertEqual(neighbors(5, 5), [0])
+        self.assertEqual(neighbors(6, 5), [5, 1])
+        self.assertEqual(neighbors(0, 5), [])
 
 
 class Arrange(unittest.TestCase):
