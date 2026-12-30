@@ -5,9 +5,10 @@ import tempfile
 import unittest
 from argparse import Namespace
 from pathlib import Path
+from unittest import mock
 
 from curator import pins as pinsio
-from curator.__main__ import cmd_plan
+from curator.__main__ import cmd_plan, main
 
 
 def board(*ids):
@@ -54,6 +55,15 @@ class Plan(unittest.TestCase):
             kept = sorted(int(p.id) for p in pinsio.load(Path(d) / "insp.old2.plan.json"))
             self.assertEqual(kept, list(range(1, 7)))
             self.assertTrue((Path(d) / "insp.old2.plan.csv").exists())
+
+    def test_columns_below_one_are_turned_down(self):
+        for n in ("0", "-1"):
+            err = io.StringIO()
+            with mock.patch("sys.argv", ["curator", "plan", "none.json", "-c", n]), \
+                    contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as stop:
+                main()
+            self.assertEqual(stop.exception.code, 2)
+            self.assertIn("at least 1", err.getvalue())
 
     def test_same_or_more_pins_just_updates(self):
         with tempfile.TemporaryDirectory() as d:

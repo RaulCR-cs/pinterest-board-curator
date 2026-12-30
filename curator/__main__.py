@@ -91,6 +91,12 @@ def cmd_plan(a):
     print(f"Wrote {stem}.plan.csv, {stem}.plan.json and {stem}.plan.png")
 
 
+def column_count(s):
+    n = int(s)
+    if n < 1:
+        raise argparse.ArgumentTypeError(f"columns has to be at least 1, not {n}")
+    return n
+
 def main():
     ap = argparse.ArgumentParser(prog="curator")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -102,7 +108,7 @@ def main():
     f.set_defaults(fn=cmd_fetch)
     p = sub.add_parser("plan")
     p.add_argument("file")
-    p.add_argument("-c", "--columns", type=int, default=5)
+    p.add_argument("-c", "--columns", type=column_count, default=5)
     p.add_argument("--by", choices=["auto", "topic", "color"], default="auto",
                    type=lambda s: "color" if s == "colour" else s,
                    help="group by words (topic) or dominant color; auto picks color when most pins have no text")

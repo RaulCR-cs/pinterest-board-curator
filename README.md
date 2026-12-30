@@ -23,6 +23,7 @@ Each square is one pin, filled with its main color. A dark bar joins two neighbo
 1. Every pin gets a group. If it has text, its title, description and alt text are checked against the word lists in `curator/topics.json` (suit, trousers, sea and so on). If not, its main color goes into a named bucket: black, charcoal, gray, white, brown, tan, red, yellow, green, blue or purple. `--by auto` uses color when most pins have no text.
 2. Each spot goes to the group that's furthest behind its share, as long as it doesn't match the pin to the left or above. A group with 30 of 300 pins gets about one spot in ten, so small groups show up all the way down instead of piling up at the end.
 3. A second pass swaps spots wherever a swap removes a clash. Pins inside a group keep their order, so newer pins stay near the top.
+4. If the new order has no fewer clashes than the board already has, the tool keeps the board as it is.
 
 The tool treats the board as rows of N columns. Pinterest's real grid has pins of different heights, so "above" is close but not exact.
 

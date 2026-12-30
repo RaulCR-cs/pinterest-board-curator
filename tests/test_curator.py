@@ -52,6 +52,11 @@ class Arrange(unittest.TestCase):
         self.assertLess(clashes(out, ident, 3), clashes(items, ident, 3))
 
 
+    def test_a_clean_board_is_left_alone(self):
+        items = list("ABABACAC")
+        self.assertEqual(clashes(items, ident, 5), 0)
+        self.assertEqual(arrange(items, ident, 5), items)
+
 class Topics(unittest.TestCase):
     rules = load_rules()
 

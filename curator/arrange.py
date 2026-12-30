@@ -78,4 +78,6 @@ def arrange(items, key, columns: int = 5):
         used[pick] += 1
 
     _repair(seq, columns)
-    return [piles[k].pop(0) for k in seq]
+    plan = [piles[k].pop(0) for k in seq]
+    # the fill can do worse than a board that was already fine, so only move pins when it helps
+    return plan if clashes(plan, key, columns) < clashes(items, key, columns) else list(items)
