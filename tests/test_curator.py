@@ -107,13 +107,53 @@ class Fetch(unittest.TestCase):
         from unittest import mock
         from curator import __main__ as cli
         target = "curator.rss.board_pins" if rss_user else "curator.api.board_pins"
-        with mock.patch(target, return_value=[]), mock.patch.object(cli.pinsio, "save") as save, mock.patch("builtins.print"):
+        with mock.patch(target, return_value=[Pin(id="1")]), mock.patch.object(cli.pinsio, "save") as save, mock.patch("builtins.print"):
             cli.cmd_fetch(Namespace(board="insp", rss=rss_user, out=None))
         return save.call_args.args[1].as_posix()
 
     def test_the_short_feed_does_not_overwrite_a_full_pull(self):
         self.assertEqual(self.saved_to(None), "data/insp.json")
         self.assertEqual(self.saved_to("someone"), "data/insp.rss.json")
+
+
+class BadReplies(unittest.TestCase):
+    """A reply that isn't what was asked for must stop the run, so a good export stays."""
+
+    def api_pins(self, body):
+        from unittest import mock
+        from curator import api
+        session = mock.Mock()
+        session.get.return_value = mock.Mock(status_code=200, json=lambda: body)
+        with mock.patch.object(api, "_session", return_value=session):
+            return api.board_pins("123")
+
+    def test_api_reply_without_a_list_of_pins_stops(self):
+        for body in ({}, {"message": "try later"}, [], {"items": None}, {"items": ["x"]}, {"items": [{}]}):
+            with self.subTest(body=body), self.assertRaises(SystemExit):
+                self.api_pins(body)
+
+    def test_an_empty_board_is_still_a_good_reply(self):
+        self.assertEqual(self.api_pins({"items": []}), [])
+
+    def test_a_page_that_is_not_a_feed_stops(self):
+        for text in ("<html></html>", "<rss></rss>", "not xml <",
+                     "<rss><channel><item><title>no link</title></item></channel></rss>"):
+            with self.subTest(text=text), self.assertRaises(SystemExit):
+                rss.parse(text)
+
+    def test_no_pins_does_not_replace_a_saved_export(self):
+        import os
+        import tempfile
+        from argparse import Namespace
+        from unittest import mock
+        from curator import __main__ as cli
+        with tempfile.TemporaryDirectory() as tmp:
+            out = os.path.join(tmp, "insp.json")
+            cli.pinsio.save([Pin(id="1")], out)
+            with mock.patch("curator.api.board_pins", return_value=[]), mock.patch("builtins.print"):
+                with self.assertRaises(SystemExit):
+                    cli.cmd_fetch(Namespace(board="insp", rss=None, out=out))
+            self.assertEqual([p.id for p in cli.pinsio.load(out)], ["1"])
 
 
 class Preview(unittest.TestCase):

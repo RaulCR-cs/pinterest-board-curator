@@ -29,8 +29,14 @@ def _pages(s: requests.Session, url: str, params: dict | None = None):
         if r.status_code == 401:
             raise SystemExit("Pinterest said 401: the token is wrong or expired. Make a new one.")
         r.raise_for_status()
-        body = r.json()
-        yield from body.get("items", [])
+        try:
+            body = r.json()
+        except ValueError:
+            body = None
+        items = body.get("items") if isinstance(body, dict) else None
+        if not isinstance(items, list) or not all(isinstance(i, dict) and i.get("id") for i in items):
+            raise SystemExit("Pinterest sent a reply I can't read, so nothing was saved. Try again later.")
+        yield from items
         if not body.get("bookmark"):
             return
         params["bookmark"] = body["bookmark"]

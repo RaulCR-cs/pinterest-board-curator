@@ -15,12 +15,20 @@ HEADERS = {"User-Agent": "Mozilla/5.0 (pinterest-board-curator)"}
 
 
 def parse(xml_text: str) -> list[dict]:
+    bad = "Pinterest sent something that isn't the board's feed, so nothing was saved. Try again later."
+    try:
+        root = ET.fromstring(xml_text)
+    except ET.ParseError:
+        raise SystemExit(bad)
+    if root.tag != "rss" or root.find("channel") is None:
+        raise SystemExit(bad)
     out = []
-    for item in ET.fromstring(xml_text).iter("item"):
-        link = item.findtext("link") or ""
-        pin_id = re.search(r"/pin/([^/]+)/?", link)
+    for item in root.iter("item"):
+        pin_id = re.search(r"/pin/([^/]+)/?", item.findtext("link") or "")
+        if not pin_id:
+            raise SystemExit(bad)
         image = re.search(r'<img src="([^"]+)"', item.findtext("description") or "")
-        out.append({"id": pin_id.group(1) if pin_id else link,
+        out.append({"id": pin_id.group(1),
                     "title": (item.findtext("title") or "").strip(),
                     "image": image.group(1) if image else ""})
     return out

@@ -31,6 +31,8 @@ def cmd_fetch(a):
         from .api import board_pins
         found = board_pins(a.board)
     out = Path(a.out or f"data/{a.board}{'.rss' if a.rss else ''}.json")
+    if not found and out.exists():
+        raise SystemExit(f"Got no pins back, so {out} was left as it was. If the board really is empty, move that file first.")
     pinsio.save(found, out)
     print(f"Saved {len(found)} pins to {out}")
 
