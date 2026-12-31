@@ -1,5 +1,6 @@
 """A pin, and reading and writing a board's pins as JSON."""
 import json
+import os
 from dataclasses import dataclass, asdict, field
 from pathlib import Path
 
@@ -38,5 +39,9 @@ def load(path) -> list[Pin]:
 
 
 def save(pins: list[Pin], path) -> None:
-    Path(path).parent.mkdir(parents=True, exist_ok=True)
-    Path(path).write_text(json.dumps([asdict(p) for p in pins], indent=1), encoding="utf-8")
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    # Write beside the file, then swap, so a crash can't leave half an export.
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps([asdict(p) for p in pins], indent=1), encoding="utf-8")
+    os.replace(tmp, path)

@@ -1,8 +1,12 @@
 import random
+import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
 
 from curator.arrange import arrange, clashes, neighbors
 from curator.colours import family
+from curator import pins
 from curator.pins import Pin
 from curator import rss
 from curator.topics import load_rules, topic_for
@@ -154,6 +158,21 @@ class BadReplies(unittest.TestCase):
                 with self.assertRaises(SystemExit):
                     cli.cmd_fetch(Namespace(board="insp", rss=None, out=out))
             self.assertEqual([p.id for p in cli.pinsio.load(out)], ["1"])
+
+
+class Save(unittest.TestCase):
+    def test_a_save_that_fails_halfway_keeps_the_old_file(self):
+        def half_then_fail(path, text, **kwargs):
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(text[: len(text) // 2])
+            raise OSError("disk full")
+
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder) / "pins.json"
+            pins.save([Pin(id="1")], out)
+            with mock.patch.object(Path, "write_text", half_then_fail), self.assertRaises(OSError):
+                pins.save([Pin(id="2")], out)
+            self.assertEqual([p.id for p in pins.load(out)], ["1"])
 
 
 class Preview(unittest.TestCase):
