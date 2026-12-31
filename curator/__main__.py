@@ -42,7 +42,7 @@ def keep_old_plan(stem, ids):
     """
     exts = ("json", "csv", "png")
     old = [e for e in exts if Path(f"{stem}.plan.{e}").exists()]
-    if not old or ("json" in old and {p.id for p in pinsio.load(f"{stem}.plan.json")} <= ids):
+    if not old or ("json" in old and Counter(p.id for p in pinsio.load(f"{stem}.plan.json")) <= ids):
         return
     n = 1
     while any(Path(f"{stem}.old{n}.plan.{e}").exists() for e in exts):
@@ -74,14 +74,14 @@ def cmd_plan(a):
     if Counter(p.id for p in plan) != ids:
         raise SystemExit("The plan lost or repeated a pin, nothing written.")
     stem = src.with_suffix("")
-    keep_old_plan(stem, set(ids))
+    keep_old_plan(stem, ids)
     pinsio.save(plan, f"{stem}.plan.json")
     with open(f"{stem}.plan.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["position", "was", "pin_id", "group", "title"])
-        was = {p.id: n for n, p in enumerate(board, 1)}
+        was = {id(p): n for n, p in enumerate(board, 1)}  # by row, a pin can be listed twice
         for n, p in enumerate(plan, 1):
-            w.writerow([n, was[p.id], p.id, p.topic, p.title or p.alt_text[:60]])
+            w.writerow([n, was[id(p)], p.id, p.topic, p.title or p.alt_text[:60]])
     draw(board, plan, a.columns, f"{stem}.plan.png", before, after)
 
     print(f"{len(board)} pins, {a.columns} columns, grouped by {by}")

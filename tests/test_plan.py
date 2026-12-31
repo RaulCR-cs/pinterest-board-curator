@@ -1,5 +1,6 @@
 """Planning a smaller fetch must not wipe out the plan of a bigger one."""
 import contextlib
+import csv
 import io
 import tempfile
 import unittest
@@ -24,6 +25,24 @@ class Plan(unittest.TestCase):
 
     def saved(self, folder):
         return sorted(sorted(int(p.id) for p in pinsio.load(f)) for f in folder.glob("*.plan.json"))
+
+    def test_a_pin_listed_twice_keeps_both_old_positions(self):
+        with tempfile.TemporaryDirectory() as d:
+            src = Path(d) / "insp.json"
+            ids = [1, 2, 1]
+            self.run_plan(src, ids)
+            with open(Path(d) / "insp.plan.csv", newline="", encoding="utf-8") as f:
+                rows = list(csv.DictReader(f))
+            self.assertEqual(sorted(int(r["was"]) for r in rows), [1, 2, 3])
+            for r in rows:
+                self.assertEqual(int(r["pin_id"]), ids[int(r["was"]) - 1])
+
+    def test_old_plan_with_an_extra_copy_is_kept(self):
+        with tempfile.TemporaryDirectory() as d:
+            src = Path(d) / "insp.json"
+            self.run_plan(src, [1, 2, 1])
+            self.run_plan(src, [1, 2])
+            self.assertEqual(self.saved(Path(d)), [[1, 1, 2], [1, 2]])
 
     def test_old_plan_with_other_pins_is_kept(self):
         with tempfile.TemporaryDirectory() as d:
