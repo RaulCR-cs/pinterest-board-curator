@@ -6,7 +6,7 @@
 
 Side note: I made the banner above in Blender, from this project's own numbers. No AI images.
 
-A small tool for my own Pinterest boards. It sorts pins into groups, then works out an order where no pin sits next to, or right under, a pin from the same group. I save in bursts, so my boards end up with runs of gray and black fits one after another.
+A small tool for my own Pinterest boards. It sorts pins into groups, then works out an order with fewer pins from the same group next to, or right under, each other. I save in bursts, so my boards end up with runs of gray and black fits one after another.
 
 ## On my insp board
 
